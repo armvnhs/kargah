@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "کارگاه — مدیریت مال",
+  "name": "جیبت — مدیریت مال",
   "version": "1.0.0",
-  "description": "ثبت سریع هزینه و درآمد در کارگاه، از هر صفحه‌ای.",
+  "description": "ثبت سریع هزینه و درآمد در جیبت، از هر صفحه‌ای.",
   "default_locale": "fa",
   "action": {
     "default_popup": "popup.html",
-    "default_title": "کارگاه",
+    "default_title": "جیبت",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

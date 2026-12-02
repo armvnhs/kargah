@@ -1,4 +1,4 @@
-/* کارگاه — دفترچهٔ برنامه‌ریزی شخصی */
+/* جیبت — دفترچهٔ پول و زندگی */
 (function () {
   'use strict';
 
@@ -846,8 +846,8 @@
   /* ------------------------------------------------------------------ */
 
   var CHART_COLORS = [
-    '#007aff', '#34c759', '#ff9500', '#af52de', '#5856d6',
-    '#30b0c7', '#ff2d55', '#a2845e', '#8e8e93', '#ff3b30',
+    '#346538', '#9f2f2d', '#1f6c9f', '#956400', '#5b4670',
+    '#3b6e6a', '#8a6a4f', '#575652', '#7c6a8a', '#b0552f',
   ];
 
   var ICONS = {
@@ -941,7 +941,7 @@
     return (
       '<svg class="donut" viewBox="0 0 160 160" role="img" aria-label="نمودار هزینه">' +
       segments +
-      '<circle cx="80" cy="80" r="41" fill="none" stroke="rgba(120,120,128,0.18)" stroke-width="1"/>' +
+      '<circle cx="80" cy="80" r="41" fill="none" stroke="rgba(23,22,20,0.08)" stroke-width="1"/>' +
       '<text x="80" y="74" text-anchor="middle" class="donut-label">هزینه</text>' +
       '<text x="80" y="94" text-anchor="middle" class="donut-value">' + money(total) + '</text>' +
       '</svg>'
@@ -1001,8 +1001,8 @@
         .join('') +
       '</div>' +
       '<div class="trend-legend">' +
-      '<span><i class="dot" style="background:#34c759"></i>درآمد</span>' +
-      '<span><i class="dot" style="background:rgba(255,59,48,0.55)"></i>هزینه</span></div></div>'
+      '<span><i class="dot" style="background:#346538"></i>درآمد</span>' +
+      '<span><i class="dot" style="background:rgba(159,47,45,0.42)"></i>هزینه</span></div></div>'
     );
   }
 
@@ -1564,8 +1564,8 @@
       '<svg class="spark" viewBox="0 0 ' + width + ' ' + height +
       '" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="' + gradientId + '" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="rgba(0,122,255,0.20)"/>' +
-        '<stop offset="100%" stop-color="rgba(0,122,255,0)"/></linearGradient></defs>' +
+              '<stop offset="0%" stop-color="rgba(23,22,20,0.10)"/>' +
+        '<stop offset="100%" stop-color="rgba(23,22,20,0)"/></linearGradient></defs>' +
       '<path class="spark-area" d="' + area + '" fill="url(#' + gradientId + ')"/>' +
       '<path class="spark-line" d="' + line + '" vector-effect="non-scaling-stroke"/>' +
       (points.length === 1
@@ -2115,7 +2115,7 @@
     }
 
     var greet = document.getElementById('greet-title');
-    if (greet) greet.textContent = greetingText() + '، ' + displayName() + ' 👋';
+    if (greet) greet.textContent = greetingText() + '، ' + displayName();
 
     var bell = document.getElementById('bell-count');
     if (bell) {

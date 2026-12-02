@@ -104,7 +104,7 @@
       })
       .then(function (count) {
         hint.hidden = false;
-        hint.textContent = 'ثبت شد؛ اگر کارگاه باز باشد همان‌جا اضافه می‌شود، وگرنه دفعهٔ بعد.';
+        hint.textContent = 'ثبت شد؛ اگر جیبت باز باشد همان‌جا اضافه می‌شود، وگرنه دفعهٔ بعد.';
         titleInput.value = '';
         amountInput.value = '';
         titleInput.focus();

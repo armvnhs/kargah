@@ -1,4 +1,4 @@
-// پیکربندی نسخهٔ آنلاین کارگاه (GitHub Pages + Supabase)
+// پیکربندی نسخهٔ آنلاین جیبت (GitHub Pages + Supabase)
 // کلید anon عمومی است و عمداً داخل کد می‌نشیند؛ دسترسی داده‌ها با RLS و حساب کاربری کنترل می‌شود.
 window.KARGAH_CONFIG = {
   supabaseUrl: 'https://youkoumtyartbmyhxgcn.supabase.co',
