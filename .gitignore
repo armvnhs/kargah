@@ -8,3 +8,4 @@ data/
 .tmp/
 __pycache__/
 artifacts/
+.build/

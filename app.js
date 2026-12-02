@@ -34,6 +34,11 @@
     'سایر',
   ];
 
+  var CHEVRON_R =
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  var CHEVRON_L =
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+
   var CAL_ICON =
     '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
     '<rect x="3.5" y="5.5" width="17" height="15" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>';
@@ -2023,9 +2028,9 @@
       '<div class="head-actions"><button type="button" class="btn ghost small" data-act="toggle-privacy">' +
       (state.prefs.hideAmounts ? 'نمایش مبالغ' : 'مخفی کردن مبالغ') + '</button>' +
       '<div class="month-bar">' +
-      '<button type="button" class="nav-btn" data-act="month" data-delta="-1" aria-label="ماه قبل">›</button>' +
+      '<button type="button" class="nav-btn" data-act="month" data-delta="-1" aria-label="ماه قبل">' + CHEVRON_R + '</button>' +
       '<span class="month-title">' + esc(monthLabel(jy, jm)) + '</span>' +
-      '<button type="button" class="nav-btn" data-act="month" data-delta="1" aria-label="ماه بعد">‹</button>' +
+      '<button type="button" class="nav-btn" data-act="month" data-delta="1" aria-label="ماه بعد">' + CHEVRON_L + '</button>' +
       (isThisMonth ? '' : '<button type="button" class="link-btn" data-act="this-month">این ماه</button>') +
       '</div></div></div>' +
 
@@ -2140,13 +2145,13 @@
       '<div class="overlay-bg" data-act="close-picker"></div>' +
       '<div class="picker card" role="dialog" aria-label="انتخاب تاریخ شمسی">' +
       '<div class="picker-head">' +
-      '<button type="button" class="nav-btn" data-act="picker-month" data-delta="-1" aria-label="ماه قبل">›</button>' +
+      '<button type="button" class="nav-btn" data-act="picker-month" data-delta="-1" aria-label="ماه قبل">' + CHEVRON_R + '</button>' +
       '<div class="picker-title"><strong>' + esc(monthLabel(jy, jm)) + '</strong>' +
       '<div class="picker-years">' +
       '<button type="button" class="link-btn" data-act="picker-year" data-delta="-1">' + fa(jy - 1) + '</button>' +
       '<button type="button" class="link-btn" data-act="picker-year" data-delta="1">' + fa(jy + 1) + '</button>' +
       '</div></div>' +
-      '<button type="button" class="nav-btn" data-act="picker-month" data-delta="1" aria-label="ماه بعد">‹</button>' +
+      '<button type="button" class="nav-btn" data-act="picker-month" data-delta="1" aria-label="ماه بعد">' + CHEVRON_L + '</button>' +
       '</div>' +
       '<div class="weekdays">' + WEEKDAYS_SHORT.map(function (name) {
         return '<span>' + name + '</span>';
@@ -3023,6 +3028,242 @@
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(updateTabs);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* حرکت                                                                */
+  /* ------------------------------------------------------------------ */
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* echo the platform's behaviour: :active must fire on touch-down */
+  document.addEventListener('touchstart', function () {}, { passive: true });
+
+  /* scroll edge effect — the toolbar material only appears with content under it */
+  var topbar = document.querySelector('.topbar');
+
+  function syncScrollEdge() {
+    if (!topbar) return;
+    if (window.scrollY > 3) topbar.classList.add('is-scrolled');
+    else topbar.classList.remove('is-scrolled');
+  }
+
+  window.addEventListener('scroll', syncScrollEdge, { passive: true });
+  syncScrollEdge();
+
+  /* Apple's momentum projection: where the flick would come to rest */
+  function project(velocity, rate) {
+    var d = rate || 0.998;
+    return (velocity / 1000) * d / (1 - d);
+  }
+
+  /* progressive resistance past a boundary — nothing stops dead */
+  function rubberband(overshoot, size) {
+    var constant = 0.55;
+    return (overshoot * size * constant) / (size + constant * Math.abs(overshoot));
+  }
+
+  /* a real spring: starts from the current value, carries velocity,
+     and can be interrupted or re-targeted at any frame */
+  function spring(from, to, velocity, opts) {
+    var response = (opts && opts.response) || 0.35;
+    var damping = opts && typeof opts.damping === 'number' ? opts.damping : 1;
+    var omega = (2 * Math.PI) / response;
+    var stiffness = omega * omega;
+    var drag = 2 * damping * omega;
+    var x = from;
+    var v = velocity || 0;
+    var last = 0;
+    var frame = 0;
+    var stopped = false;
+
+    function step(now) {
+      if (stopped) return;
+      if (!last) last = now;
+      var dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      v += (-stiffness * (x - to) - drag * v) * dt;
+      x += v * dt;
+      if (Math.abs(x - to) < 0.4 && Math.abs(v) < 14) {
+        if (opts && opts.onFrame) opts.onFrame(to, 0);
+        if (opts && opts.onDone) opts.onDone();
+        return;
+      }
+      if (opts && opts.onFrame) opts.onFrame(x, v);
+      frame = requestAnimationFrame(step);
+    }
+
+    frame = requestAnimationFrame(step);
+
+    return {
+      stop: function () {
+        stopped = true;
+        if (frame) cancelAnimationFrame(frame);
+      },
+    };
+  }
+
+  var sheetMotion = null;
+  var sheetShown = false;
+
+  function mountSheet(sheet, animate) {
+    var scrim = overlayRoot.querySelector('.overlay-bg');
+    var height = Math.max(220, sheet.offsetHeight || 420);
+    var startY = 0;
+    var dragY = 0;
+    var dragging = false;
+    var pointerId = null;
+    var moved = false;
+    var samples = [];
+    var releaseVelocity = 0;
+
+    sheet.style.transformOrigin = 'bottom center';
+
+    function paint(y) {
+      sheet.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+      if (scrim) scrim.style.opacity = String(Math.max(0, 1 - (y / height) * 2.4));
+    }
+
+    function stopMotion() {
+      if (sheetMotion) {
+        sheetMotion.stop();
+        sheetMotion = null;
+      }
+    }
+
+    if (animate && !reduceMotion.matches) {
+      paint(height * 0.72);
+      sheetMotion = spring(height * 0.72, 0, 0, {
+        response: 0.34,
+        damping: 1,
+        onFrame: paint,
+      });
+    } else {
+      paint(0);
+    }
+
+    function dismiss() {
+      moved = true;
+      var finish = function () {
+        if (!scrim) {
+          sheet.style.display = 'none';
+          return;
+        }
+        scrim.click();
+      };
+
+      if (reduceMotion.matches) {
+        paint(height);
+        finish();
+        return;
+      }
+
+      sheetMotion = spring(dragY, height, releaseVelocity, {
+        response: 0.3,
+        damping: 0.85,
+        onFrame: paint,
+        onDone: finish,
+      });
+    }
+
+    function onDown(event) {
+      if (event.button !== undefined && event.button !== 0) return;
+      if (event.target.closest('input, textarea, select')) return;
+      stopMotion();
+      /* the entry fade is an animation; it would out-rank the live opacity */
+      if (scrim) scrim.style.animation = 'none';
+      pointerId = event.pointerId;
+      startY = event.clientY;
+      dragY = 0;
+      dragging = false;
+      samples = [{ y: event.clientY, t: event.timeStamp }];
+      try {
+        sheet.setPointerCapture(pointerId);
+      } catch (error) {
+        /* capture is a bonus, not a requirement */
+      }
+    }
+
+    function onMove(event) {
+      if (pointerId === null || event.pointerId !== pointerId) return;
+      var delta = event.clientY - startY;
+      samples.push({ y: event.clientY, t: event.timeStamp });
+      if (samples.length > 6) samples.shift();
+
+      if (!dragging) {
+        if (Math.abs(delta) < 6) return;
+        dragging = true;
+        moved = true;
+        sheet.classList.add('is-dragging');
+      }
+
+      dragY = delta > 0 ? delta : -rubberband(-delta, height);
+      paint(dragY);
+      event.preventDefault();
+    }
+
+    function onUp(event) {
+      if (pointerId === null || (event && event.pointerId !== pointerId)) return;
+      pointerId = null;
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove('is-dragging');
+
+      var first = samples[0];
+      var lastSample = samples[samples.length - 1];
+      var elapsed = Math.max(1, lastSample.t - first.t);
+      releaseVelocity = ((lastSample.y - first.y) / elapsed) * 1000;
+
+      var landing = dragY + project(releaseVelocity);
+
+      if (landing > height * 0.45 || releaseVelocity > 780) {
+        dismiss();
+        return;
+      }
+
+      if (reduceMotion.matches) {
+        paint(0);
+        return;
+      }
+
+      sheetMotion = spring(dragY, 0, releaseVelocity, {
+        response: 0.32,
+        damping: 0.9,
+        onFrame: paint,
+      });
+    }
+
+    /* a drag must never land as a tap on whatever was under the finger */
+    sheet.addEventListener(
+      'click',
+      function (event) {
+        if (!moved) return;
+        moved = false;
+        event.stopPropagation();
+        event.preventDefault();
+      },
+      true
+    );
+
+    sheet.addEventListener('pointerdown', onDown);
+    sheet.addEventListener('pointermove', onMove);
+    sheet.addEventListener('pointerup', onUp);
+    sheet.addEventListener('pointercancel', onUp);
+    sheet.addEventListener('lostpointercapture', onUp);
+  }
+
+  if (overlayRoot) {
+    new MutationObserver(function () {
+      var sheet = overlayRoot.querySelector('.picker');
+      if (sheet && sheet.dataset.motion !== 'on') {
+        sheet.dataset.motion = 'on';
+        /* month/year change re-renders the sheet: keep it still */
+        mountSheet(sheet, !sheetShown);
+        sheetShown = true;
+      } else if (!sheet) {
+        sheetShown = false;
+      }
+    }).observe(overlayRoot, { childList: true });
   }
 
   /* ------------------------------------------------------------------ */
