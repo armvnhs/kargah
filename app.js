@@ -846,8 +846,8 @@
   /* ------------------------------------------------------------------ */
 
   var CHART_COLORS = [
-    '#b0391a', '#3d5a37', '#96681d', '#2b5f63', '#5c3a4f',
-    '#7a6335', '#982c18', '#4a4740', '#c07a3e', '#65754a',
+    '#007aff', '#34c759', '#ff9500', '#af52de', '#5856d6',
+    '#30b0c7', '#ff2d55', '#a2845e', '#8e8e93', '#ff3b30',
   ];
 
   var ICONS = {
@@ -941,7 +941,7 @@
     return (
       '<svg class="donut" viewBox="0 0 160 160" role="img" aria-label="نمودار هزینه">' +
       segments +
-      '<circle cx="80" cy="80" r="41" fill="none" stroke="#e2d3b6" stroke-width="1"/>' +
+      '<circle cx="80" cy="80" r="41" fill="none" stroke="rgba(120,120,128,0.18)" stroke-width="1"/>' +
       '<text x="80" y="74" text-anchor="middle" class="donut-label">هزینه</text>' +
       '<text x="80" y="94" text-anchor="middle" class="donut-value">' + money(total) + '</text>' +
       '</svg>'
@@ -1001,8 +1001,8 @@
         .join('') +
       '</div>' +
       '<div class="trend-legend">' +
-      '<span><i class="dot" style="background:#3d5a37"></i>درآمد</span>' +
-      '<span><i class="dot" style="background:#b0391a"></i>هزینه</span></div></div>'
+      '<span><i class="dot" style="background:#34c759"></i>درآمد</span>' +
+      '<span><i class="dot" style="background:rgba(255,59,48,0.55)"></i>هزینه</span></div></div>'
     );
   }
 
@@ -1564,8 +1564,8 @@
       '<svg class="spark" viewBox="0 0 ' + width + ' ' + height +
       '" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="' + gradientId + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="rgba(29,26,20,0.20)"/>' +
-      '<stop offset="100%" stop-color="rgba(29,26,20,0)"/></linearGradient></defs>' +
+              '<stop offset="0%" stop-color="rgba(0,122,255,0.20)"/>' +
+        '<stop offset="100%" stop-color="rgba(0,122,255,0)"/></linearGradient></defs>' +
       '<path class="spark-area" d="' + area + '" fill="url(#' + gradientId + ')"/>' +
       '<path class="spark-line" d="' + line + '" vector-effect="non-scaling-stroke"/>' +
       (points.length === 1
