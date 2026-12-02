@@ -484,6 +484,12 @@
     if (!gate) return;
     gate.hidden = false;
     setGateError(message || '');
+    var emailInput = document.getElementById('gate-email');
+    if (emailInput && !emailInput.value) {
+      window.setTimeout(function () {
+        emailInput.focus();
+      }, 80);
+    }
   }
 
   function hideGate() {
@@ -498,12 +504,24 @@
     box.hidden = !message;
   }
 
-  function setGateBusy(busy) {
+  function setGateBusy(isBusy, label) {
     var form = document.getElementById('gate-form');
     if (!form) return;
-    Array.prototype.forEach.call(form.querySelectorAll('button'), function (button) {
-      button.disabled = busy;
+    Array.prototype.forEach.call(form.querySelectorAll('button, input'), function (field) {
+      field.disabled = !!isBusy;
     });
+    var submit = document.getElementById('gate-submit');
+    if (!submit) return;
+    if (isBusy && submit.getAttribute('aria-busy') !== 'true') {
+      submit.dataset.label = submit.textContent;
+    }
+    submit.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+    if (isBusy) {
+      submit.textContent = label || 'در حال ورود…';
+    } else if (submit.dataset.label) {
+      submit.textContent = submit.dataset.label;
+      delete submit.dataset.label;
+    }
   }
 
   function cloudSignIn(email, password) {
@@ -696,6 +714,34 @@
     toast('خارج شدی');
   }
 
+  var gateMode = 'signin';
+
+  function gateMessage(error, fallback) {
+    var raw = String((error && error.message) || '');
+    var text = raw.toLowerCase();
+    if (!raw) return fallback;
+    if (text.indexOf('invalid login credentials') >= 0 || text.indexOf('invalid_credentials') >= 0) {
+      return 'ایمیل یا گذرواژه درست نیست.';
+    }
+    if (text.indexOf('email not confirmed') >= 0) {
+      return 'ایمیل هنوز تأیید نشده؛ لینک تأیید را در ایمیلت باز کن.';
+    }
+    if (text.indexOf('already registered') >= 0 || text.indexOf('user_already_exists') >= 0) {
+      return 'این ایمیل قبلاً حساب ساخته؛ از حالت «ورود» استفاده کن.';
+    }
+    if (text.indexOf('password') >= 0 && text.indexOf('least') >= 0) {
+      return 'گذرواژه باید حداقل ۶ حرف باشد.';
+    }
+    if (text.indexOf('rate limit') >= 0 || text.indexOf('too many') >= 0) {
+      return 'تلاش‌های زیاد؛ چند دقیقه بعد دوباره امتحان کن.';
+    }
+    if (text.indexOf('failed to fetch') >= 0 || text.indexOf('networkerror') >= 0) {
+      return 'اتصال به سرور برقرار نشد؛ اینترنت را چک کن.';
+    }
+    if (/[\u0600-\u06FF]/.test(raw)) return raw;
+    return fallback;
+  }
+
   (function bindGate() {
     if (!cloud.enabled) {
       hideGate();
@@ -703,53 +749,99 @@
     }
 
     var form = document.getElementById('gate-form');
-    var signup = document.getElementById('gate-signup');
+    var modes = document.getElementById('gate-modes');
+    var submit = document.getElementById('gate-submit');
+    var hint = document.getElementById('gate-hint');
+    var title = document.getElementById('gate-title');
+    var emailInput = document.getElementById('gate-email');
+    var passInput = document.getElementById('gate-pass');
     var skip = document.getElementById('gate-skip');
     var logout = document.getElementById('logout-btn');
+
+    function setMode(mode) {
+      gateMode = mode === 'signup' ? 'signup' : 'signin';
+      if (modes) {
+        Array.prototype.forEach.call(modes.querySelectorAll('[data-gate-mode]'), function (button) {
+          var isOn = button.getAttribute('data-gate-mode') === gateMode;
+          button.classList.toggle('on', isOn);
+          button.setAttribute('aria-selected', isOn ? 'true' : 'false');
+        });
+      }
+      if (title) title.textContent = gateMode === 'signup' ? 'ساخت حساب تازه' : 'ورود به جیبت';
+      if (submit && submit.getAttribute('aria-busy') !== 'true') {
+        submit.textContent = gateMode === 'signup' ? 'ساخت حساب' : 'ورود';
+      }
+      if (hint) hint.hidden = gateMode !== 'signup';
+      if (passInput) {
+        passInput.setAttribute('autocomplete', gateMode === 'signup' ? 'new-password' : 'current-password');
+      }
+      setGateError('');
+    }
+
+    if (modes) {
+      modes.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-gate-mode]');
+        if (button) setMode(button.getAttribute('data-gate-mode'));
+      });
+    }
+
+    function readFields() {
+      var email = emailInput ? emailInput.value.trim() : '';
+      var password = passInput ? passInput.value : '';
+      if (!email || email.indexOf('@') < 1) {
+        setGateError('ایمیل را کامل بنویس.');
+        if (emailInput) emailInput.focus();
+        return null;
+      }
+      if (password.length < 6) {
+        setGateError('گذرواژه باید حداقل ۶ حرف باشد.');
+        if (passInput) passInput.focus();
+        return null;
+      }
+      return { email: email, password: password };
+    }
 
     if (form) {
       form.addEventListener('submit', function (event) {
         event.preventDefault();
-        var email = document.getElementById('gate-email').value.trim();
-        var password = document.getElementById('gate-pass').value;
+        if (submit && submit.getAttribute('aria-busy') === 'true') return;
         setGateError('');
-        setGateBusy(true);
-        cloudSignIn(email, password)
-          .then(function (session) {
-            cloudSetSession(session);
-            setGateBusy(false);
-            return cloudEnter();
-          })
-          .catch(function (error) {
-            setGateBusy(false);
-            setGateError(error.message || 'ورود ممکن نشد');
-          });
-      });
-    }
+        var fields = readFields();
+        if (!fields) return;
 
-    if (signup) {
-      signup.addEventListener('click', function () {
-        var email = document.getElementById('gate-email').value.trim();
-        var password = document.getElementById('gate-pass').value;
-        if (!email || password.length < 6) {
-          setGateError('ایمیل و گذرواژهٔ حداقل ۶ حرفی بده');
+        setGateBusy(true, gateMode === 'signup' ? 'در حال ساخت حساب…' : 'در حال ورود…');
+
+        if (gateMode === 'signup') {
+          cloudSignUp(fields.email, fields.password)
+            .then(function (session) {
+              if (session && session.access_token) {
+                cloudSetSession(session);
+                return cloudEnter().then(function () {
+                  setGateBusy(false);
+                });
+              }
+              setGateBusy(false);
+              setMode('signin');
+              setGateError('حساب ساخته شد؛ لینک تأیید را در ایمیلت باز کن و بعد وارد شو.');
+              return null;
+            })
+            .catch(function (error) {
+              setGateBusy(false);
+              setGateError(gateMessage(error, 'ساخت حساب ممکن نشد'));
+            });
           return;
         }
-        setGateError('');
-        setGateBusy(true);
-        cloudSignUp(email, password)
+
+        cloudSignIn(fields.email, fields.password)
           .then(function (session) {
-            setGateBusy(false);
-            if (session && session.access_token) {
-              cloudSetSession(session);
-              cloudEnter();
-            } else {
-              setGateError('حساب ساخته شد؛ لینک تأیید را در ایمیلت باز کن و بعد وارد شو.');
-            }
+            cloudSetSession(session);
+            return cloudEnter().then(function () {
+              setGateBusy(false);
+            });
           })
           .catch(function (error) {
             setGateBusy(false);
-            setGateError(error.message || 'ساخت حساب ممکن نشد');
+            setGateError(gateMessage(error, 'ورود ممکن نشد'));
           });
       });
     }

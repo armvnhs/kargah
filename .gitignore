@@ -7,3 +7,4 @@ server.pid
 data/
 .tmp/
 __pycache__/
+artifacts/

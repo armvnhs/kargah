@@ -16,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="styles.css?v=7" />
   </head>
   <body>
     <div class="app">
@@ -156,42 +156,60 @@
     <div id="overlay-root"></div>
     <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
-    <div class="gate" id="gate" hidden>
-      <form class="gate-card" id="gate-form" autocomplete="on">
-        <span class="logo gate-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <rect x="3.2" y="6" width="17.6" height="13.4" rx="5.2" fill="currentColor" />
-            <path d="M7.6 10.6h8.8" stroke="#f1f0ec" stroke-width="1.8" stroke-linecap="round" />
-            <circle cx="16.4" cy="15" r="1.3" fill="#f1f0ec" />
-          </svg>
-        </span>
-        <h2>ورود به جیبت</h2>
-        <p class="muted">با یک حساب، پول و کارهایت روی هر دستگاهی در دسترس است.</p>
-
-        <label class="gate-field">
-          <span>ایمیل</span>
-          <input id="gate-email" type="email" dir="ltr" required autocomplete="email" />
-        </label>
-
-        <label class="gate-field">
-          <span>گذرواژه</span>
-          <input id="gate-pass" type="password" dir="ltr" required minlength="6" autocomplete="current-password" />
-        </label>
-
-        <p class="gate-error" id="gate-error" hidden></p>
-
-        <div class="gate-actions">
-          <button type="submit" class="btn primary">ورود</button>
-          <button type="button" class="btn ghost" id="gate-signup">ساخت حساب</button>
+        <div class="gate" id="gate" hidden>
+      <div class="gate-card">
+        <div class="gate-brand">
+          <span class="logo gate-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3.2" y="6" width="17.6" height="13.4" rx="5.2" fill="currentColor" />
+              <path d="M7.6 10.6h8.8" stroke="#f1f0ec" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="16.4" cy="15" r="1.3" fill="#f1f0ec" />
+            </svg>
+          </span>
+          <div class="gate-brand-text">
+            <strong>جیبت</strong>
+            <span>دفترِ پول و زندگی</span>
+          </div>
         </div>
 
-        <button type="button" class="link-btn gate-skip" id="gate-skip">
-          بدون حساب ادامه بده (فقط همین دستگاه)
-        </button>
-      </form>
+        <div class="gate-intro">
+          <h2 id="gate-title">ورود به جیبت</h2>
+          <p>پول، کارها و هدف‌هایت روی هر دستگاهی همان‌جا در دسترس‌اند.</p>
+        </div>
+
+        <form id="gate-form" autocomplete="on" novalidate>
+          <div class="segmented gate-modes" id="gate-modes" role="tablist" aria-label="ورود یا ساخت حساب">
+            <button type="button" class="on" data-gate-mode="signin" role="tab" aria-selected="true">ورود</button>
+            <button type="button" data-gate-mode="signup" role="tab" aria-selected="false">ساخت حساب</button>
+          </div>
+
+          <label class="gate-field">
+            <span>ایمیل</span>
+            <input id="gate-email" type="email" dir="ltr" required autocomplete="email" placeholder="you@example.com" />
+          </label>
+
+          <label class="gate-field">
+            <span>گذرواژه</span>
+            <input id="gate-pass" type="password" dir="ltr" required minlength="6" autocomplete="current-password" placeholder="••••••••" />
+          </label>
+
+          <p class="gate-error" id="gate-error" role="alert" hidden></p>
+
+          <button type="submit" class="btn primary gate-submit" id="gate-submit">ورود</button>
+
+          <p class="gate-hint" id="gate-hint" hidden>گذرواژه حداقل ۶ حرف باشد؛ بعد از ساخت، همان‌جا وارد می‌شوی.</p>
+        </form>
+
+        <div class="gate-foot">
+          <button type="button" class="link-btn gate-skip" id="gate-skip">
+            بدون حساب ادامه بده (فقط همین دستگاه)
+          </button>
+          <p class="gate-note">بدون حساب، داده‌ها فقط روی همین مرورگر می‌مانند و جای دیگری نمی‌روند.</p>
+        </div>
+      </div>
     </div>
 
     <script src="config.js"></script>
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=7"></script>
   </body>
 </html>
