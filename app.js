@@ -943,8 +943,8 @@
   /* ------------------------------------------------------------------ */
 
   var CHART_COLORS = [
-    '#3e6b47', '#3a6470', '#8a5a44', '#6d5a8a', '#96691c',
-    '#2f6f6a', '#9b4a4a', '#52634f', '#4a6b8a', '#7d6b52',
+    '#2563eb', '#0ea5e9', '#4f46e5', '#0891b2', '#6366f1',
+    '#38bdf8', '#1d4ed8', '#06b6d4', '#818cf8', '#0284c7',
   ];
 
   var ICONS = {
@@ -1038,7 +1038,7 @@
     return (
       '<svg class="donut" viewBox="0 0 160 160" role="img" aria-label="نمودار هزینه">' +
       segments +
-      '<circle cx="80" cy="80" r="41" fill="none" stroke="rgba(25,29,23,0.10)" stroke-width="1"/>' +
+      '<circle cx="80" cy="80" r="41" fill="none" stroke="rgba(120,160,220,0.28)" stroke-width="1"/>' +
       '<text x="80" y="74" text-anchor="middle" class="donut-label">هزینه</text>' +
       '<text x="80" y="94" text-anchor="middle" class="donut-value">' + money(total) + '</text>' +
       '</svg>'
@@ -1661,8 +1661,8 @@
       '<svg class="spark" viewBox="0 0 ' + width + ' ' + height +
       '" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="' + gradientId + '" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="rgba(62,107,71,0.22)"/>' +
-        '<stop offset="100%" stop-color="rgba(62,107,71,0)"/></linearGradient></defs>' +
+              '<stop offset="0%" stop-color="rgba(77,139,255,0.30)"/>' +
+        '<stop offset="100%" stop-color="rgba(77,139,255,0)"/></linearGradient></defs>' +
       '<path class="spark-area" d="' + area + '" fill="url(#' + gradientId + ')"/>' +
       '<path class="spark-line" d="' + line + '" vector-effect="non-scaling-stroke"/>' +
       (points.length === 1
